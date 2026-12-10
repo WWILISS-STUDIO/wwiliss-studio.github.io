@@ -202,7 +202,7 @@ if (hero && heroBg && !window.matchMedia("(prefers-reduced-motion: reduce)").mat
 // Set a verified official YouTube video ID in config.js to enable the embedded player.
 const videoId = window.WWILISS_LINKS?.youtubeVideoId;
 if (typeof videoId === "string" && /^[A-Za-z0-9_-]{11}$/.test(videoId)) {
- const frame = document.createElement("iframe"); frame.src = "https://www.youtube-nocookie.com/embed/" + videoId; frame.title = "Official WWILISS.STUDIO music video"; frame.loading = "lazy"; frame.allowFullscreen = true; frame.allow = "encrypted-media; picture-in-picture"; document.querySelector("#video-player").appendChild(frame);
+ const frame = document.createElement("iframe"); frame.dataset.src = "https://www.youtube-nocookie.com/embed/" + videoId; frame.title = "Official WWILISS.STUDIO music video"; frame.loading = "lazy"; frame.allowFullscreen = true; frame.allow = "encrypted-media; picture-in-picture"; document.querySelector("#video-player").appendChild(frame);
 }
 
 // Bilingual interface; preserve original release titles and platform names.
