@@ -1,0 +1,28 @@
+name: Website v2 final QA
+on:
+  push:
+    branches: [website-v2]
+    paths:
+      - '.github/workflows/final-qa.yml'
+      - 'tests/final-qa.cjs'
+      - '**/*.html'
+      - 'js/**'
+      - 'css/**'
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.56.1 postcss@8.5.6
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          for file in js/*.js; do node --check "$file"; done
+          node -e "require('postcss').parse(require('fs').readFileSync('css/style.css','utf8'))"
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node tests/final-qa.cjs
