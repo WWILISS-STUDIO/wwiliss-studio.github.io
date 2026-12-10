@@ -35,8 +35,10 @@ jobs:
                   await page.screenshot({path:'visual-preview/'+device+'-'+lang+'-consent.png'});
                   const decline=page.getByRole('button',{name:lang==='lt'?'Atsisakau':'Decline',exact:true});
                   if(await decline.isVisible())await decline.click();
-                  await page.screenshot({path:'visual-preview/'+device+'-'+lang+'-full.png',fullPage:true});
+                  await page.evaluate(()=>{document.activeElement.blur();window.scrollTo(0,0);});
+                  await page.waitForFunction(()=>window.scrollY===0);
                   await page.screenshot({path:'visual-preview/'+device+'-'+lang+'-hero.png'});
+                  await page.screenshot({path:'visual-preview/'+device+'-'+lang+'-full.png',fullPage:true});
                   await page.evaluate(()=>localStorage.clear());
                 }
                 await context.close();
