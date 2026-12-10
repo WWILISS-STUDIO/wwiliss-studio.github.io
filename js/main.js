@@ -147,7 +147,7 @@ tracks.forEach(track => {
   const query = encodeURIComponent("wwiliss.studio " + track.title);
   card.innerHTML = `
     ${track.image ? '<img loading="lazy" decoding="async" src="'+track.image+'" alt="'+track.title+' cover artwork">' : '<div class="release-placeholder" aria-hidden="true">WS</div>'}
-    <div class="music-card-copy"><span class="player-label">${track.type} · 2026</span>
+    <div class="music-card-copy"><span class="player-label">${track.type}${track.date ? " · "+track.date.slice(0,4) : ""}</span>
     <h3>${track.title}</h3>
     ${track.hyperfollow ? `<a class="btn btn-ghost" href="${track.hyperfollow}" target="_blank" rel="noopener noreferrer">HyperFollow</a>` : ""}
     ${track.songs ? `<details><summary>Tracklist / Dainų sąrašas</summary><ol>${track.songs.map(song=>`<li>${song}</li>`).join("")}</ol></details>` : ""}
@@ -206,25 +206,29 @@ document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
 
 const lightbox = document.querySelector("#lightbox");
 const lightboxImg = lightbox.querySelector("img");
+let previousFocus;
 function openLightbox(src, alt) {
+  previousFocus=document.activeElement;
   lightboxImg.src = src;
   lightboxImg.alt = alt;
   lightbox.classList.add("open");
   lightbox.setAttribute("aria-hidden", "false");
+  lightbox.querySelector(".lightbox-close").focus();
 }
 function closeLightbox() {
   lightbox.classList.remove("open");
   lightbox.setAttribute("aria-hidden", "true");
+  if(previousFocus){previousFocus.focus();previousFocus=null;}
 }
 lightbox.querySelector(".lightbox-close").addEventListener("click", closeLightbox);
 lightbox.addEventListener("click", e => { if (e.target === lightbox) closeLightbox(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox(); if(e.key==="Tab" && lightbox.classList.contains("open")){e.preventDefault();lightbox.querySelector(".lightbox-close").focus();} });
 
 // Render rain only when visible, at a bounded frame rate and resolution.
 const canvas = document.querySelector("#rain-canvas");
 const ctx = canvas?.getContext("2d");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-let drops = [], rainFrame = null, lastRain = 0;
+let drops = [], rainFrame = null, lastRain = 0, rainActive = false;
 function resizeRain() {
   const dpr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2500000/(innerWidth*innerHeight)));
   canvas.width = Math.max(1,Math.round(innerWidth*dpr));
@@ -239,7 +243,7 @@ function resizeRain() {
 function canRain(){return ctx && !document.hidden && !reducedMotion.matches && getComputedStyle(canvas).display!=="none";}
 function drawRain(now){
   rainFrame=null;
-  if(!canRain())return;
+  if(!rainActive)return;
   const elapsed=now-lastRain;
   if(elapsed>=1000/30-1){
     const step=Math.min(elapsed/16.667,3);lastRain=now;
@@ -255,7 +259,8 @@ function drawRain(now){
 }
 function syncRain(){
   if(rainFrame!==null)cancelAnimationFrame(rainFrame);rainFrame=null;
-  if(canRain()){resizeRain();lastRain=performance.now();rainFrame=requestAnimationFrame(drawRain);}
+  rainActive=Boolean(canRain());
+  if(rainActive){resizeRain();lastRain=performance.now();rainFrame=requestAnimationFrame(drawRain);}
   else if(ctx){canvas.width=1;canvas.height=1;}
 }
 if(ctx){syncRain();addEventListener("resize",syncRain);document.addEventListener("visibilitychange",syncRain);reducedMotion.addEventListener("change",syncRain);}
@@ -263,7 +268,7 @@ if(ctx){syncRain();addEventListener("resize",syncRain);document.addEventListener
 // Set a verified official YouTube video ID in config.js to enable the embedded player.
 const videoId = window.WWILISS_LINKS?.youtubeVideoId;
 if (typeof videoId === "string" && /^[A-Za-z0-9_-]{11}$/.test(videoId)) {
- const frame = document.createElement("iframe"); frame.hidden = true; frame.dataset.src = "https://www.youtube-nocookie.com/embed/" + videoId; frame.title = "Official WWILISS.STUDIO music video"; frame.loading = "lazy"; frame.allowFullscreen = true; frame.allow = "encrypted-media; picture-in-picture"; document.querySelector("#video-player").appendChild(frame);
+ const frame = document.createElement("iframe"); frame.hidden = true; frame.dataset.src = "https://www.youtube-nocookie.com/embed/" + videoId; frame.title = "Official WWILISS.STUDIO music video"; frame.loading = "lazy"; frame.style.cssText="width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:12px"; frame.allowFullscreen = true; frame.allow = "encrypted-media; picture-in-picture"; document.querySelector("#video-player").appendChild(frame);
 }
 
 // Bilingual interface; preserve original release titles and platform names.
