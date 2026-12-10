@@ -15,7 +15,7 @@ tracks.forEach(track => {
   const card = document.createElement("article");
   card.className = "music-card reveal";
   card.innerHTML = `
-    <img src="${track.image}" alt="${track.title} cover artwork">
+    <img loading="lazy" src="${track.image}" alt="${track.title} cover artwork">
     <div class="music-card-copy">
       <h3>${track.title}</h3>
       <p>${track.text}</p>
@@ -27,7 +27,7 @@ tracks.forEach(track => {
   const item = document.createElement("button");
   item.className = "gallery-item reveal";
   item.type = "button";
-  item.innerHTML = `<img src="${track.image}" alt="${track.title} artwork">`;
+  item.innerHTML = `<img loading="lazy" src="${track.image}" alt="${track.title} artwork">`;
   item.addEventListener("click", () => openLightbox(track.image, `${track.title} artwork`));
   gallery.appendChild(item);
 });
@@ -55,8 +55,10 @@ menuButton.addEventListener("click", () => {
   const open = nav.classList.toggle("open");
   menuButton.setAttribute("aria-expanded", open);
 });
-nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => nav.classList.remove("open")));
+nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { nav.classList.remove("open"); menuButton.setAttribute("aria-expanded", "false"); }));
 
+if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+document.documentElement.classList.add("js-reveal");
 const observer = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
@@ -66,6 +68,7 @@ const observer = new IntersectionObserver(entries => {
   });
 }, { threshold: 0.12 });
 document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+}
 
 const lightbox = document.querySelector("#lightbox");
 const lightboxImg = lightbox.querySelector("img");
@@ -118,11 +121,14 @@ function drawRain() {
       drop.x = Math.random() * innerWidth;
     }
   });
-  requestAnimationFrame(drawRain);
+  if (!document.hidden) requestAnimationFrame(drawRain);
 }
-resizeRain();
-drawRain();
-addEventListener("resize", resizeRain);
+if (ctx && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  resizeRain();
+  drawRain();
+  addEventListener("resize", resizeRain);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) drawRain(); });
+}
 
 
 // Subtle hero parallax
