@@ -1,7 +1,7 @@
 (()=> {
 "use strict";
-// Leave blank until the owner supplies the GA4 web stream measurement ID.
-const measurementId = "";
+// GA4 web stream measurement ID approved by the owner.
+const measurementId = "G-TCLV63T1YZ";
 const key = "wwiliss-analytics-consent-v1";
 let consent = null;
 try { consent = localStorage.getItem(key); } catch {}
