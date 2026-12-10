@@ -1,11 +1,64 @@
 const tracks = [
-  { title: "The Eleventh Night", image: "assets/images/covers/eleventh-night.png", text: "Fire, memory and the sound of a Northern Irish summer night." },
-  { title: "Shadows Don’t Sleep", image: "assets/images/covers/shadows-dont-sleep.png", text: "Some thoughts stay awake." },
-  { title: "First Light", image: "assets/images/covers/first-light.png", text: "Every night ends somewhere." },
-  { title: "Still Breathing", image: "assets/images/covers/still-breathing.png", text: "One more breath. One more chance." },
-  { title: "Three Small Scars", image: "assets/images/covers/three-small-scars.png", text: "Proof that I survived." },
-  { title: "Nobody Knows Me Yet", image: "assets/images/covers/nobody-knows-me-yet.png", text: "The story is still being written." },
-  { title: "It Was Worth the Wait", image: "assets/images/covers/it-was-worth-the-wait.png", text: "Some dreams arrive a little late, but they arrive." }
+  {
+    "title": "BEFORE WE WERE ONLINE",
+    "type": "EP",
+    "image": null
+  },
+  {
+    "title": "Kelio Gale",
+    "type": "Single",
+    "image": null
+  },
+  {
+    "title": "Rain never asks",
+    "type": "Single",
+    "image": null
+  },
+  {
+    "title": "Friday at 5 pm",
+    "type": "Single",
+    "image": null
+  },
+  {
+    "title": "Coffee First",
+    "type": "Single",
+    "image": null
+  },
+  {
+    "title": "Just One More Video",
+    "type": "Single",
+    "image": null
+  },
+  {
+    "title": "Burn the Map",
+    "type": "Single",
+    "image": null
+  },
+  {
+    "title": "AFTER HOURS",
+    "type": "Single",
+    "image": null
+  },
+  {
+    "title": "The Eleventh Night",
+    "type": "Single",
+    "image": "assets/images/covers/eleventh-night.png"
+  },
+  {
+    "title": "One Listener",
+    "type": "Single",
+    "image": "assets/images/covers/one-listener.png"
+  },
+  {
+    "title": "2% Battery",
+    "type": "Single",
+    "image": "assets/images/covers/2-percent-battery.png"
+  },
+  {
+    "title": "Nobody Knows Me Yet",
+    "type": "Album",
+    "image": "assets/images/covers/nobody-knows-me-yet.png"
+  }
 ];
 
 const catalog = document.querySelector("#catalog-grid");
@@ -14,22 +67,22 @@ const gallery = document.querySelector("#gallery-grid");
 tracks.forEach(track => {
   const card = document.createElement("article");
   card.className = "music-card reveal";
+  const query = encodeURIComponent("wwiliss.studio " + track.title);
   card.innerHTML = `
-    <img src="${track.image}" alt="${track.title} cover artwork">
-    <div class="music-card-copy">
-      <h3>${track.title}</h3>
-      <p>${track.text}</p>
-      <a class="btn btn-ghost platform-link" data-platform="spotify" href="#">Listen</a>
-    </div>
-  `;
+    ${track.image ? '<img loading="lazy" src="'+track.image+'" alt="'+track.title+' cover artwork">' : '<div class="release-placeholder" aria-hidden="true">WS</div>'}
+    <div class="music-card-copy"><span class="player-label">${track.type} · 2026</span>
+    <h3>${track.title}</h3>
+    <a class="btn btn-ghost" href="https://open.spotify.com/search/${query}" target="_blank" rel="noopener noreferrer">Find on Spotify</a>
+    <a class="btn btn-ghost" href="https://www.youtube.com/results?search_query=${query}" target="_blank" rel="noopener noreferrer">Find on YouTube</a></div>`;
   catalog.appendChild(card);
-
-  const item = document.createElement("button");
-  item.className = "gallery-item reveal";
-  item.type = "button";
-  item.innerHTML = `<img src="${track.image}" alt="${track.title} artwork">`;
-  item.addEventListener("click", () => openLightbox(track.image, `${track.title} artwork`));
-  gallery.appendChild(item);
+  if (track.image) {
+    const item = document.createElement("button");
+    item.className = "gallery-item reveal";
+    item.type = "button";
+    item.innerHTML = `<img loading="lazy" src="${track.image}" alt="${track.title} artwork">`;
+    item.addEventListener("click", () => openLightbox(track.image, track.title + (document.documentElement.lang === "lt" ? " viršelis" : " artwork")));
+    gallery.appendChild(item);
+  }
 });
 
 document.querySelectorAll(".platform-link").forEach(link => {
@@ -42,7 +95,7 @@ document.querySelectorAll(".platform-link").forEach(link => {
   } else {
     link.addEventListener("click", event => {
       event.preventDefault();
-      alert("This link is not connected yet. Add it in js/config.js");
+      alert(document.documentElement.lang === "lt" ? "Ši nuoroda dar neprijungta." : "This link is not connected yet.");
     });
   }
 });
@@ -55,8 +108,10 @@ menuButton.addEventListener("click", () => {
   const open = nav.classList.toggle("open");
   menuButton.setAttribute("aria-expanded", open);
 });
-nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => nav.classList.remove("open")));
+nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { nav.classList.remove("open"); menuButton.setAttribute("aria-expanded", "false"); }));
 
+if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+document.documentElement.classList.add("js-reveal");
 const observer = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
@@ -66,6 +121,7 @@ const observer = new IntersectionObserver(entries => {
   });
 }, { threshold: 0.12 });
 document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+}
 
 const lightbox = document.querySelector("#lightbox");
 const lightboxImg = lightbox.querySelector("img");
@@ -84,8 +140,9 @@ lightbox.addEventListener("click", e => { if (e.target === lightbox) closeLightb
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
 
 const canvas = document.querySelector("#rain-canvas");
-const ctx = canvas.getContext("2d");
+const ctx = canvas?.getContext("2d");
 let drops = [];
+let rainFrame = null;
 function resizeRain() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = innerWidth * dpr;
@@ -118,11 +175,14 @@ function drawRain() {
       drop.x = Math.random() * innerWidth;
     }
   });
-  requestAnimationFrame(drawRain);
+  rainFrame = document.hidden ? null : requestAnimationFrame(drawRain);
 }
-resizeRain();
-drawRain();
-addEventListener("resize", resizeRain);
+if (ctx && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  resizeRain();
+  drawRain();
+  addEventListener("resize", resizeRain);
+  document.addEventListener("visibilitychange", () => { if (rainFrame !== null) cancelAnimationFrame(rainFrame); rainFrame = null; if (!document.hidden) drawRain(); });
+}
 
 
 // Subtle hero parallax
@@ -139,3 +199,30 @@ if (hero && heroBg && !window.matchMedia("(prefers-reduced-motion: reduce)").mat
     heroBg.style.transform = "";
   });
 }
+
+// Set a verified official YouTube video ID in config.js to enable the embedded player.
+const videoId = window.WWILISS_LINKS?.youtubeVideoId;
+if (typeof videoId === "string" && /^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+ const frame = document.createElement("iframe"); frame.hidden = true; frame.dataset.src = "https://www.youtube-nocookie.com/embed/" + videoId; frame.title = "Official WWILISS.STUDIO music video"; frame.loading = "lazy"; frame.allowFullscreen = true; frame.allow = "encrypted-media; picture-in-picture"; document.querySelector("#video-player").appendChild(frame);
+}
+
+// Bilingual interface; preserve original release titles and platform names.
+(()=>{
+const translations={"Music":"Muzika","Custom songs":"Individualios dainos","Story":"Istorija","Gallery":"Galerija","Contact":"Kontaktai","Menu":"Meniu","Independent cinematic music project":"Nepriklausomas kinematografinės muzikos projektas","Original cinematic music. Real stories, deep bass and late-night atmosphere. Independent artist from Lithuania, based in Northern Ireland.":"Originali kinematografinė muzika. Tikros istorijos, gilūs bosai ir nakties atmosfera. Nepriklausomas atlikėjas iš Lietuvos, gyvenantis Šiaurės Airijoje.","Listen everywhere":"Klausykitės visur","Explore music":"Atraskite muziką","Order a custom song":"Užsisakykite individualią dainą","Created after work. Built from real life.":"Kuriama po darbo. Įkvėpta tikro gyvenimo.","Scroll":"Slinkti žemyn","Featured music":"Išskirta muzika","Every song has a reason. Maybe it’s you.":"Kiekviena daina turi priežastį. Galbūt tai tu.","Featured track":"Išskirta daina","A song about creating even when almost nobody is listening. Every beginning starts with one person pressing play.":"Daina apie kūrybą net tada, kai beveik niekas neklauso. Kiekviena pradžia – tai vienas žmogus, paspaudęs grojimo mygtuką.","Listen on Spotify":"Klausytis per Spotify","Selected releases":"Atrinkti leidiniai","Music with a story behind it":"Muzika, už kurios slypi istorija","Dark atmosphere, deep bass and cinematic emotion. No empty spectacle. Just songs built one late night at a time.":"Tamsi atmosfera, gilūs bosai ir kinematografinės emocijos. Be tuščio reginio. Tiesiog dainos, kuriamos vėlyvais vakarais.","Open Spotify":"Atidaryti Spotify","Watch on YouTube":"Žiūrėti per YouTube","Explore official music videos on the artist channel.":"Atraskite oficialius muzikinius klipus atlikėjo kanale.","Official YouTube channel":"Oficialus YouTube kanalas","Running on the last light left.":"Kai lieka tik paskutinė šviesa.","Discography":"Diskografija","Browse released music. Search links open the selected title on each platform.":"Peržiūrėkite išleistą muziką. Paieškos nuorodos atveria pasirinkto kūrinio paiešką platformose.","View releases on Amazon Music":"Peržiūrėti leidinius Amazon Music","Personalised music":"Individuali muzika","Your story.Your song.":"Tavo istorija.Tavo daina.","Turn a memory, a birthday, an anniversary or a special message into an original personalised song. Tell me who it is for, what it means to you and the sound you imagine.":"Paverskite prisiminimą, gimtadienį, sukaktį ar ypatingą žinutę originalia individualia daina. Papasakokite, kam ji skirta, ką jums reiškia ir kokį skambesį įsivaizduojate.","Find the order form":"Rasti užsakymo formą","Email an enquiry":"Siųsti užklausą el. paštu","How it works":"Kaip tai veikia","Share your story and occasion.":"Papasakokite savo istoriją ir progą.","Discuss language, mood and musical direction.":"Aptarkime kalbą, nuotaiką ir muzikos stilių.","Agree the details, timing and price before production.":"Prieš kūrybą suderinkime detales, terminą ir kainą.","Original ideas and lyrics, with AI-assisted music production.":"Originalios idėjos ir dainų tekstai, muzika kuriama pasitelkiant DI.","Behind the music":"Apie kūrybą","Made after the shift":"Sukurta po darbo","I work full time. Every evening I come home, open the laptop, put on headphones and write another song.":"Dirbu visą darbo dieną. Kas vakarą grįžtu namo, atsidarau kompiuterį, užsidedu ausines ir rašau dar vieną dainą.","WWILISS.STUDIO was not created because everything was perfectly planned. It was created because the ideas kept returning. Rainy nights, empty roads, hospital rooms, ambition, doubt and the need to keep going all became part of the music.":"WWILISS.STUDIO gimė ne todėl, kad viskas buvo puikiai suplanuota. Jis gimė todėl, kad idėjos vis sugrįždavo. Lietingos naktys, tušti keliai, ligoninės palatos, ambicijos, abejonės ir poreikis judėti pirmyn tapo muzikos dalimi.","The project is Lithuanian, based in Northern Ireland, and built after working hours. One song at a time. One listener at a time.":"Tai lietuviškas projektas, kuriamas Šiaurės Airijoje po darbo valandų. Po vieną dainą. Po vieną klausytoją.","“Nobody knows me yet, but the story is still being written.”":"„Manęs dar niekas nežino, bet istorija vis dar rašoma.“","Visual world":"Vizualinis pasaulis","Black, gold and rain":"Juoda, auksas ir lietus","Listen • Follow • Connect":"Klausykitės • Sekite • Bendraukime","Find WWILISS.STUDIO everywhere":"Raskite WWILISS.STUDIO visur","Listen, follow and connect with the independent music project across your favourite platforms.":"Klausykitės, sekite ir bendraukite su nepriklausomu muzikos projektu mėgstamose platformose.","All links":"Visos nuorodos","Original cinematic music.":"Originali kinematografinė muzika.","Single":"Singlas","Album":"Albumas","Find on Spotify":"Rasti Spotify","Find on YouTube":"Rasti YouTube","WWILISS.STUDIO home":"WWILISS.STUDIO pradžia","WWILISS.STUDIO artist avatar":"WWILISS.STUDIO atlikėjo avataras","WWILISS.STUDIO — Your story. Your song.":"WWILISS.STUDIO — Tavo istorija. Tavo daina.","Scroll to music":"Slinkti iki muzikos","WWILISS.STUDIO on Spotify":"WWILISS.STUDIO per Spotify","WWILISS.STUDIO artist identity artwork":"WWILISS.STUDIO atlikėjo atvaizdas","Close image":"Uždaryti paveikslėlį","Official WWILISS.STUDIO music video":"Oficialus WWILISS.STUDIO muzikinis klipas","WWILISS.STUDIO | Original Cinematic Music":"WWILISS.STUDIO | Originali kinematografinė muzika","WWILISS.STUDIO — original cinematic electronic music inspired by night drives, rain and real-life stories.":"WWILISS.STUDIO — originali kinematografinė elektroninė muzika, įkvėpta naktinių kelionių, lietaus ir tikrų istorijų.","Original cinematic music. Created after work. Inspired by real life.":"Originali kinematografinė muzika. Kuriama po darbo. Įkvėpta tikro gyvenimo."};
+const normalize=s=>s.trim().replace(/\s+/g," ");
+const translate=s=>translations[normalize(s)] || s.replace(/ cover artwork$/," viršelis").replace(/ artwork$/," viršelis").replace(/^Single · /,"Singlas · ").replace(/^Album · /,"Albumas · ");
+const entries=[];
+for(const el of document.querySelectorAll("body *")){
+ if(el.closest("script,style,.language-switch") || el.children.length || !el.textContent.trim())continue;
+ const original=normalize(el.textContent);if(translate(original)!==original)entries.push([el,"textContent",original]);
+}
+for(const el of document.querySelectorAll("[alt],[aria-label],[title],meta[name=description],meta[property='og:description']")){
+ if(el.closest(".language-switch"))continue;
+ for(const attr of ["alt","aria-label","title","content"]){const original=el.getAttribute(attr);if(original && translate(original)!==original)entries.push([el,attr,original]);}
+}
+const slogan=document.querySelector("#orders h2");const title=document.title;
+function apply(lang){lang=lang==="lt"?"lt":"en";document.documentElement.lang=lang;for(const [el,attr,original] of entries){const value=lang==="lt"?translate(original):original;if(attr==="textContent")el.textContent=value;else el.setAttribute(attr,value);}
+if(slogan){slogan.replaceChildren(document.createTextNode(lang==="lt"?"Tavo istorija.":"Your story."),document.createElement("br"),document.createTextNode(lang==="lt"?"Tavo daina.":"Your song."));}
+document.title=lang==="lt"?translate(title):title;document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));try{localStorage.setItem("wwiliss-language",lang)}catch(e){} }
+let initial="en";try{initial=localStorage.getItem("wwiliss-language")||"en"}catch(e){}document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.lang)));apply(initial);
+})();
