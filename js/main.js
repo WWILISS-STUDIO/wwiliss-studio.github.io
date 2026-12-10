@@ -20,6 +20,7 @@ const tracks = [
   },
   {
     "title": "Kelio Gale",
+    "hyperfollow": "https://distrokid.com/hyperfollow/wwilissstudio/kelio-gale",
     "type": "Single",
     "image": null
   },
