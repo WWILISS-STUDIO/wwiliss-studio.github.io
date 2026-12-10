@@ -140,8 +140,9 @@ lightbox.addEventListener("click", e => { if (e.target === lightbox) closeLightb
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
 
 const canvas = document.querySelector("#rain-canvas");
-const ctx = canvas.getContext("2d");
+const ctx = canvas?.getContext("2d");
 let drops = [];
+let rainFrame = null;
 function resizeRain() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = innerWidth * dpr;
@@ -174,13 +175,13 @@ function drawRain() {
       drop.x = Math.random() * innerWidth;
     }
   });
-  if (!document.hidden) requestAnimationFrame(drawRain);
+  rainFrame = document.hidden ? null : requestAnimationFrame(drawRain);
 }
 if (ctx && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   resizeRain();
   drawRain();
   addEventListener("resize", resizeRain);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) drawRain(); });
+  document.addEventListener("visibilitychange", () => { if (rainFrame !== null) cancelAnimationFrame(rainFrame); rainFrame = null; if (!document.hidden) drawRain(); });
 }
 
 
@@ -202,7 +203,7 @@ if (hero && heroBg && !window.matchMedia("(prefers-reduced-motion: reduce)").mat
 // Set a verified official YouTube video ID in config.js to enable the embedded player.
 const videoId = window.WWILISS_LINKS?.youtubeVideoId;
 if (typeof videoId === "string" && /^[A-Za-z0-9_-]{11}$/.test(videoId)) {
- const frame = document.createElement("iframe"); frame.dataset.src = "https://www.youtube-nocookie.com/embed/" + videoId; frame.title = "Official WWILISS.STUDIO music video"; frame.loading = "lazy"; frame.allowFullscreen = true; frame.allow = "encrypted-media; picture-in-picture"; document.querySelector("#video-player").appendChild(frame);
+ const frame = document.createElement("iframe"); frame.hidden = true; frame.dataset.src = "https://www.youtube-nocookie.com/embed/" + videoId; frame.title = "Official WWILISS.STUDIO music video"; frame.loading = "lazy"; frame.allowFullscreen = true; frame.allow = "encrypted-media; picture-in-picture"; document.querySelector("#video-player").appendChild(frame);
 }
 
 // Bilingual interface; preserve original release titles and platform names.
