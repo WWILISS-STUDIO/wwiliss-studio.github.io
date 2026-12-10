@@ -1,0 +1,78 @@
+{
+  "files": [
+    {
+      "original": "assets/images/brand/artist-hero.png",
+      "optimized": "assets/images/brand/artist-hero.webp",
+      "png_bytes": 248758,
+      "webp_bytes": 123464
+    },
+    {
+      "original": "assets/images/brand/file_0000000060c8821082a1ac38fa3eb479.png",
+      "optimized": "assets/images/brand/file_0000000060c8821082a1ac38fa3eb479.webp",
+      "png_bytes": 2128836,
+      "webp_bytes": 164744
+    },
+    {
+      "original": "assets/images/brand/file_00000000bf3481f49011db5547751b80.png",
+      "optimized": "assets/images/brand/file_00000000bf3481f49011db5547751b80.webp",
+      "png_bytes": 1857437,
+      "webp_bytes": 477916
+    },
+    {
+      "original": "assets/images/covers/2-percent-battery.png",
+      "optimized": "assets/images/covers/2-percent-battery.webp",
+      "png_bytes": 469112,
+      "webp_bytes": 218700
+    },
+    {
+      "original": "assets/images/covers/eleventh-night.png",
+      "optimized": "assets/images/covers/eleventh-night.webp",
+      "png_bytes": 206976,
+      "webp_bytes": 74824
+    },
+    {
+      "original": "assets/images/covers/first-light.png",
+      "optimized": "assets/images/covers/first-light.webp",
+      "png_bytes": 428713,
+      "webp_bytes": 183254
+    },
+    {
+      "original": "assets/images/covers/it-was-worth-the-wait.png",
+      "optimized": "assets/images/covers/it-was-worth-the-wait.webp",
+      "png_bytes": 455758,
+      "webp_bytes": 198002
+    },
+    {
+      "original": "assets/images/covers/nobody-knows-me-yet.png",
+      "optimized": "assets/images/covers/nobody-knows-me-yet.webp",
+      "png_bytes": 436660,
+      "webp_bytes": 175210
+    },
+    {
+      "original": "assets/images/covers/one-listener.png",
+      "optimized": "assets/images/covers/one-listener.webp",
+      "png_bytes": 444631,
+      "webp_bytes": 191550
+    },
+    {
+      "original": "assets/images/covers/shadows-dont-sleep.png",
+      "optimized": "assets/images/covers/shadows-dont-sleep.webp",
+      "png_bytes": 324881,
+      "webp_bytes": 116382
+    },
+    {
+      "original": "assets/images/covers/still-breathing.png",
+      "optimized": "assets/images/covers/still-breathing.webp",
+      "png_bytes": 346549,
+      "webp_bytes": 128492
+    },
+    {
+      "original": "assets/images/covers/three-small-scars.png",
+      "optimized": "assets/images/covers/three-small-scars.webp",
+      "png_bytes": 382272,
+      "webp_bytes": 148612
+    }
+  ],
+  "png_bytes": 7730583,
+  "webp_bytes": 2201150
+}

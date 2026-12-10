@@ -96,7 +96,7 @@ button { font: inherit; }
   position: absolute;
   inset: 0;
   z-index: -3;
-  background: url("../assets/images/brand/artist-hero.png") center 30% / cover no-repeat;
+  background: url("../assets/images/brand/artist-hero.webp") center 30% / cover no-repeat;
   transform: scale(1.025);
   animation: drift 18s ease-in-out infinite alternate;
 }
@@ -303,7 +303,7 @@ blockquote {
   border-radius: 30px;
   background:
     linear-gradient(145deg, rgba(31,24,12,.92), rgba(4,4,4,.94)),
-    url("../assets/images/covers/nobody-knows-me-yet.png") center/cover;
+    url("../assets/images/covers/nobody-knows-me-yet.webp") center/cover;
   box-shadow: 0 30px 100px rgba(0,0,0,.45);
 }
 .contact-panel > p { max-width: 700px; color: var(--muted); }

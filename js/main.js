@@ -42,22 +42,22 @@ const tracks = [
   {
     "title": "The Eleventh Night",
     "type": "Single",
-    "image": "assets/images/covers/eleventh-night.png"
+    "image": "assets/images/covers/eleventh-night.webp"
   },
   {
     "title": "One Listener",
     "type": "Single",
-    "image": "assets/images/covers/one-listener.png"
+    "image": "assets/images/covers/one-listener.webp"
   },
   {
     "title": "2% Battery",
     "type": "Single",
-    "image": "assets/images/covers/2-percent-battery.png"
+    "image": "assets/images/covers/2-percent-battery.webp"
   },
   {
     "title": "Nobody Knows Me Yet",
     "type": "Album",
-    "image": "assets/images/covers/nobody-knows-me-yet.png"
+    "image": "assets/images/covers/nobody-knows-me-yet.webp"
   }
 ];
 
