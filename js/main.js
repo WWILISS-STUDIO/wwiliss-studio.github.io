@@ -3,9 +3,17 @@ const tracks = [
     "title": "BEFORE WE WERE ONLINE",
     "amazon": "https://music.amazon.com.br/albums/B0HNMJGDG6",
     "date": "2026-10-17",
-    "songs": ["Call Me When You Get Home","Be Home Betore The Streetlights","Side B","Nobody Knew Where We Were","We Didn’t Know We Were Free","Back When Nothing Mattered"],
+    "songs": [
+      "Call Me When You Get Home",
+      "Be Home Betore The Streetlights",
+      "Side B",
+      "Nobody Knew Where We Were",
+      "We Didn’t Know We Were Free",
+      "Back When Nothing Mattered"
+    ],
     "type": "EP",
-    "image": null
+    "image": null,
+    "count": 6
   },
   {
     "title": "Kelio Gale",
@@ -39,8 +47,9 @@ const tracks = [
   },
   {
     "title": "AFTER HOURS",
-    "type": "Single",
-    "image": null
+    "type": "EP",
+    "image": null,
+    "count": 3
   },
   {
     "title": "The Eleventh Night",
@@ -60,7 +69,68 @@ const tracks = [
   {
     "title": "Nobody Knows Me Yet",
     "type": "Album",
-    "image": "assets/images/covers/nobody-knows-me-yet.webp"
+    "image": "assets/images/covers/nobody-knows-me-yet.webp",
+    "count": 9
+  },
+  {
+    "title": "Nobody Knows Me Yet",
+    "type": "Single",
+    "count": 1,
+    "image": null
+  },
+  {
+    "title": "FROM GENERATION TO GENERATION",
+    "type": "Single",
+    "count": 1,
+    "image": null
+  },
+  {
+    "title": "Discharge Summary",
+    "type": "EP",
+    "count": 6,
+    "image": null
+  },
+  {
+    "title": "Calm Takes Control",
+    "type": "Single",
+    "count": 1,
+    "image": null
+  },
+  {
+    "title": "Ramybe Valdo",
+    "type": "Single",
+    "count": 1,
+    "image": null
+  },
+  {
+    "title": "Rain Never Sleeps",
+    "type": "Single",
+    "count": 1,
+    "image": null
+  },
+  {
+    "title": "Lietus Nemiega",
+    "type": "Single",
+    "count": 1,
+    "image": null
+  },
+  {
+    "title": "Miestas Nemiega",
+    "type": "Single",
+    "count": 1,
+    "image": null
+  },
+  {
+    "title": "CITY DON'T SLEEP",
+    "type": "Single",
+    "count": 1,
+    "image": null
+  },
+  {
+    "title": "AFTER RAIN",
+    "type": "Single",
+    "count": 1,
+    "image": null
   }
 ];
 
