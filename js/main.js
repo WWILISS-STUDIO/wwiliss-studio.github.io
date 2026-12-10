@@ -69,7 +69,7 @@ tracks.forEach(track => {
   card.className = "music-card reveal";
   const query = encodeURIComponent("wwiliss.studio " + track.title);
   card.innerHTML = `
-    ${track.image ? '<img loading="lazy" src="'+track.image+'" alt="'+track.title+' cover artwork">' : '<div class="release-placeholder" aria-hidden="true">WS</div>'}
+    ${track.image ? '<img loading="lazy" decoding="async" src="'+track.image+'" alt="'+track.title+' cover artwork">' : '<div class="release-placeholder" aria-hidden="true">WS</div>'}
     <div class="music-card-copy"><span class="player-label">${track.type} · 2026</span>
     <h3>${track.title}</h3>
     <a class="btn btn-ghost" href="https://open.spotify.com/search/${query}" target="_blank" rel="noopener noreferrer">Find on Spotify</a>
@@ -79,7 +79,7 @@ tracks.forEach(track => {
     const item = document.createElement("button");
     item.className = "gallery-item reveal";
     item.type = "button";
-    item.innerHTML = `<img loading="lazy" src="${track.image}" alt="${track.title} artwork">`;
+    item.innerHTML = `<img loading="lazy" decoding="async" src="${track.image}" alt="${track.title} artwork">`;
     item.addEventListener("click", () => openLightbox(track.image, track.title + (document.documentElement.lang === "lt" ? " viršelis" : " artwork")));
     gallery.appendChild(item);
   }
@@ -139,66 +139,45 @@ lightbox.querySelector(".lightbox-close").addEventListener("click", closeLightbo
 lightbox.addEventListener("click", e => { if (e.target === lightbox) closeLightbox(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
 
+// Render rain only when visible, at a bounded frame rate and resolution.
 const canvas = document.querySelector("#rain-canvas");
 const ctx = canvas?.getContext("2d");
-let drops = [];
-let rainFrame = null;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let drops = [], rainFrame = null, lastRain = 0;
 function resizeRain() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = innerWidth * dpr;
-  canvas.height = innerHeight * dpr;
-  canvas.style.width = innerWidth + "px";
-  canvas.style.height = innerHeight + "px";
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const count = Math.min(180, Math.floor(innerWidth / 7));
-  drops = Array.from({ length: count }, () => ({
-    x: Math.random() * innerWidth,
-    y: Math.random() * innerHeight,
-    len: 8 + Math.random() * 22,
-    speed: 5 + Math.random() * 8,
-    opacity: .08 + Math.random() * .22
+  const dpr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2500000/(innerWidth*innerHeight)));
+  canvas.width = Math.max(1,Math.round(innerWidth*dpr));
+  canvas.height = Math.max(1,Math.round(innerHeight*dpr));
+  canvas.style.width = innerWidth+"px"; canvas.style.height = innerHeight+"px";
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  drops = Array.from({length:Math.min(180,Math.floor(innerWidth/7))},()=>({
+    x:Math.random()*innerWidth,y:Math.random()*innerHeight,len:8+Math.random()*22,
+    speed:5+Math.random()*8,opacity:.08+Math.random()*.22
   }));
 }
-function drawRain() {
-  ctx.clearRect(0, 0, innerWidth, innerHeight);
-  ctx.lineWidth = 1;
-  drops.forEach(drop => {
-    ctx.beginPath();
-    ctx.strokeStyle = `rgba(245,235,210,${drop.opacity})`;
-    ctx.moveTo(drop.x, drop.y);
-    ctx.lineTo(drop.x - 4, drop.y + drop.len);
-    ctx.stroke();
-    drop.y += drop.speed;
-    drop.x -= .8;
-    if (drop.y > innerHeight + 30) {
-      drop.y = -30;
-      drop.x = Math.random() * innerWidth;
+function canRain(){return ctx && !document.hidden && !reducedMotion.matches && getComputedStyle(canvas).display!=="none";}
+function drawRain(now){
+  rainFrame=null;
+  if(!canRain())return;
+  const elapsed=now-lastRain;
+  if(elapsed>=1000/30-1){
+    const step=Math.min(elapsed/16.667,3);lastRain=now;
+    ctx.clearRect(0,0,innerWidth,innerHeight);ctx.lineWidth=1;
+    for(const drop of drops){
+      ctx.beginPath();ctx.strokeStyle="rgba(245,235,210,"+drop.opacity+")";
+      ctx.moveTo(drop.x,drop.y);ctx.lineTo(drop.x-4,drop.y+drop.len);ctx.stroke();
+      drop.y+=drop.speed*step;drop.x-=.8*step;
+      if(drop.y>innerHeight+30||drop.x< -10){drop.y=-30;drop.x=Math.random()*innerWidth;}
     }
-  });
-  rainFrame = document.hidden ? null : requestAnimationFrame(drawRain);
+  }
+  rainFrame=requestAnimationFrame(drawRain);
 }
-if (ctx && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  resizeRain();
-  drawRain();
-  addEventListener("resize", resizeRain);
-  document.addEventListener("visibilitychange", () => { if (rainFrame !== null) cancelAnimationFrame(rainFrame); rainFrame = null; if (!document.hidden) drawRain(); });
+function syncRain(){
+  if(rainFrame!==null)cancelAnimationFrame(rainFrame);rainFrame=null;
+  if(canRain()){resizeRain();lastRain=performance.now();rainFrame=requestAnimationFrame(drawRain);}
+  else if(ctx){canvas.width=1;canvas.height=1;}
 }
-
-
-// Subtle hero parallax
-const hero = document.querySelector(".hero");
-const heroBg = document.querySelector(".hero-bg");
-if (hero && heroBg && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  hero.addEventListener("pointermove", (event) => {
-    const rect = hero.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    heroBg.style.transform = `scale(1.06) translate3d(${x * 10}px, ${y * 8}px, 0)`;
-  });
-  hero.addEventListener("pointerleave", () => {
-    heroBg.style.transform = "";
-  });
-}
+if(ctx){syncRain();addEventListener("resize",syncRain);document.addEventListener("visibilitychange",syncRain);reducedMotion.addEventListener("change",syncRain);}
 
 // Set a verified official YouTube video ID in config.js to enable the embedded player.
 const videoId = window.WWILISS_LINKS?.youtubeVideoId;
