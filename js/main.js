@@ -1,8 +1,10 @@
 const tracks = [
   {
     "title": "BEFORE WE WERE ONLINE",
+    "spotify": "https://open.spotify.com/album/1pWXBn75q4bDmEemVd0y4Z",
+    "apple": "https://music.apple.com/us/album/before-we-were-online-ep/6824637089",
     "hyperfollow": "https://distrokid.com/hyperfollow/wwilissstudio/before-we-were-online",
-    "amazon": "https://music.amazon.com.br/albums/B0HNMJGDG6",
+    "amazon": "https://www.amazon.com/gp/product/B0HNMJGDG6",
     "date": "2026-10-17",
     "songs": [
       "Call Me When You Get Home",
@@ -148,9 +150,9 @@ tracks.forEach(track => {
     <h3>${track.title}</h3>
     ${track.hyperfollow ? `<a class="btn btn-ghost" href="${track.hyperfollow}" target="_blank" rel="noopener noreferrer">HyperFollow</a>` : ""}
     ${track.songs ? `<details><summary>Tracklist / Dainų sąrašas</summary><ol>${track.songs.map(song=>`<li>${song}</li>`).join("")}</ol></details>` : ""}
-    <a class="btn btn-ghost" href="https://open.spotify.com/search/${query}" target="_blank" rel="noopener noreferrer">Find on Spotify</a>
+    <a class="btn btn-ghost" href="${track.spotify || `https://open.spotify.com/search/${query}`}" target="_blank" rel="noopener noreferrer">${track.spotify ? "Spotify" : "Find on Spotify"}</a>
     <a class="btn btn-ghost" href="https://www.youtube.com/results?search_query=${query}" target="_blank" rel="noopener noreferrer">Find on YouTube</a>
-    <a class="btn btn-ghost" href="https://music.apple.com/gb/search?term=${query}" target="_blank" rel="noopener noreferrer">Find on Apple Music</a>
+    <a class="btn btn-ghost" href="${track.apple || `https://music.apple.com/gb/search?term=${query}`}" target="_blank" rel="noopener noreferrer">${track.apple ? "Apple Music" : "Find on Apple Music"}</a>
     ${track.amazon ? `<a class="btn btn-ghost" href="${track.amazon}" target="_blank" rel="noopener noreferrer">Open on Amazon Music</a>` : ""}</div>`;
   catalog.appendChild(card);
   if (track.image) {
