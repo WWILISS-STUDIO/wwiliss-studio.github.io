@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://wwiliss-studio.github.io/sitemap.xml
