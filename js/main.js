@@ -1,11 +1,64 @@
 const tracks = [
-  { title: "The Eleventh Night", image: "assets/images/covers/eleventh-night.png", text: "Fire, memory and the sound of a Northern Irish summer night." },
-  { title: "Shadows Don’t Sleep", image: "assets/images/covers/shadows-dont-sleep.png", text: "Some thoughts stay awake." },
-  { title: "First Light", image: "assets/images/covers/first-light.png", text: "Every night ends somewhere." },
-  { title: "Still Breathing", image: "assets/images/covers/still-breathing.png", text: "One more breath. One more chance." },
-  { title: "Three Small Scars", image: "assets/images/covers/three-small-scars.png", text: "Proof that I survived." },
-  { title: "Nobody Knows Me Yet", image: "assets/images/covers/nobody-knows-me-yet.png", text: "The story is still being written." },
-  { title: "It Was Worth the Wait", image: "assets/images/covers/it-was-worth-the-wait.png", text: "Some dreams arrive a little late, but they arrive." }
+  {
+    "title": "BEFORE WE WERE ONLINE",
+    "type": "EP",
+    "image": null
+  },
+  {
+    "title": "Kelio Gale",
+    "type": "Single",
+    "image": null
+  },
+  {
+    "title": "Rain never asks",
+    "type": "Single",
+    "image": null
+  },
+  {
+    "title": "Friday at 5 pm",
+    "type": "Single",
+    "image": null
+  },
+  {
+    "title": "Coffee First",
+    "type": "Single",
+    "image": null
+  },
+  {
+    "title": "Just One More Video",
+    "type": "Single",
+    "image": null
+  },
+  {
+    "title": "Burn the Map",
+    "type": "Single",
+    "image": null
+  },
+  {
+    "title": "AFTER HOURS",
+    "type": "Single",
+    "image": null
+  },
+  {
+    "title": "The Eleventh Night",
+    "type": "Single",
+    "image": "assets/images/covers/eleventh-night.png"
+  },
+  {
+    "title": "One Listener",
+    "type": "Single",
+    "image": "assets/images/covers/one-listener.png"
+  },
+  {
+    "title": "2% Battery",
+    "type": "Single",
+    "image": "assets/images/covers/2-percent-battery.png"
+  },
+  {
+    "title": "Nobody Knows Me Yet",
+    "type": "Album",
+    "image": "assets/images/covers/nobody-knows-me-yet.png"
+  }
 ];
 
 const catalog = document.querySelector("#catalog-grid");
@@ -14,22 +67,22 @@ const gallery = document.querySelector("#gallery-grid");
 tracks.forEach(track => {
   const card = document.createElement("article");
   card.className = "music-card reveal";
+  const query = encodeURIComponent("wwiliss.studio " + track.title);
   card.innerHTML = `
-    <img loading="lazy" src="${track.image}" alt="${track.title} cover artwork">
-    <div class="music-card-copy">
-      <h3>${track.title}</h3>
-      <p>${track.text}</p>
-      <a class="btn btn-ghost platform-link" data-platform="spotify" href="#">Listen</a>
-    </div>
-  `;
+    ${track.image ? '<img loading="lazy" src="'+track.image+'" alt="'+track.title+' cover artwork">' : '<div class="release-placeholder" aria-hidden="true">WS</div>'}
+    <div class="music-card-copy"><span class="player-label">${track.type} · 2026</span>
+    <h3>${track.title}</h3>
+    <a class="btn btn-ghost" href="https://open.spotify.com/search/${query}" target="_blank" rel="noopener noreferrer">Find on Spotify</a>
+    <a class="btn btn-ghost" href="https://www.youtube.com/results?search_query=${query}" target="_blank" rel="noopener noreferrer">Find on YouTube</a></div>`;
   catalog.appendChild(card);
-
-  const item = document.createElement("button");
-  item.className = "gallery-item reveal";
-  item.type = "button";
-  item.innerHTML = `<img loading="lazy" src="${track.image}" alt="${track.title} artwork">`;
-  item.addEventListener("click", () => openLightbox(track.image, `${track.title} artwork`));
-  gallery.appendChild(item);
+  if (track.image) {
+    const item = document.createElement("button");
+    item.className = "gallery-item reveal";
+    item.type = "button";
+    item.innerHTML = `<img loading="lazy" src="${track.image}" alt="${track.title} artwork">`;
+    item.addEventListener("click", () => openLightbox(track.image, track.title + " artwork"));
+    gallery.appendChild(item);
+  }
 });
 
 document.querySelectorAll(".platform-link").forEach(link => {
@@ -144,4 +197,10 @@ if (hero && heroBg && !window.matchMedia("(prefers-reduced-motion: reduce)").mat
   hero.addEventListener("pointerleave", () => {
     heroBg.style.transform = "";
   });
+}
+
+// Set a verified official YouTube video ID in config.js to enable the embedded player.
+const videoId = window.WWILISS_LINKS?.youtubeVideoId;
+if (typeof videoId === "string" && /^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+ const frame = document.createElement("iframe"); frame.src = "https://www.youtube-nocookie.com/embed/" + videoId; frame.title = "Official WWILISS.STUDIO music video"; frame.loading = "lazy"; frame.allowFullscreen = true; frame.allow = "encrypted-media; picture-in-picture"; document.querySelector("#video-player").appendChild(frame);
 }
