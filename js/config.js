@@ -1,5 +1,6 @@
 // Replace the # values below with your real profile or song links.
 window.WWILISS_LINKS = {
+  youtubeVideoId: "8knm25FuPmg",
   spotify: "https://open.spotify.com/artist/7lAKDi9vIqURSiohT2pVTP",
   youtube: "https://youtube.com/@wwiliss.studio",
   youtubeMusic: "https://music.youtube.com/@wwiliss.studio",
