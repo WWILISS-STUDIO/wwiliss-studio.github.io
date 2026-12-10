@@ -2,12 +2,6 @@ name: Website v2 final QA
 on:
   push:
     branches: [website-v2]
-    paths:
-      - '.github/workflows/final-qa.yml'
-      - 'tests/final-qa.cjs'
-      - '**/*.html'
-      - 'js/**'
-      - 'css/**'
 permissions:
   contents: read
 jobs:
